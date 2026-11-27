@@ -124,6 +124,8 @@ stages:
           - libfuse2t64
           - sysprof
           - wl-clipboard
+          - libopenrawgnome7t64 
+          - gnome-sushi
 
   - name: cleanup-and-sysconf-setup
     type: shell
