@@ -126,6 +126,8 @@ stages:
           - wl-clipboard
           - libgdk-pixbuf2.0-bin
           - gnome-sushi
+          - libopenraw7t64
+          - libopenrawgnome7t64
 
   - name: cleanup-and-sysconf-setup
     type: shell
