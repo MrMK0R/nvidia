@@ -124,7 +124,7 @@ stages:
           - libfuse2t64
           - sysprof
           - wl-clipboard
-          - libopenrawgnome7t64 
+          - libgdk-pixbuf2.0-bin
           - gnome-sushi
 
   - name: cleanup-and-sysconf-setup
