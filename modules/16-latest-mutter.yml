@@ -14,18 +14,7 @@ commands:
   - find /etc/apt -maxdepth 3 -type f
 
   - echo "========== ENABLE SOURCE REPOSITORIES =========="
-  - |
-    for source in /etc/apt/sources.list.d/*.sources; do
-      [ -f "$source" ] || continue
-
-      if grep -qE '^Types:[[:space:]]*deb([[:space:]]|$)' "$source"; then
-        output="/etc/apt/sources.list.d/build-deps-$(basename "$source")"
-
-        sed -E \
-          's/^Types:[[:space:]]*deb([[:space:]]*)$/Types: deb-src/' \
-          "$source" > "$output"
-      fi
-    done
+  - 'for source in /etc/apt/sources.list.d/*.sources; do if [ -f "$source" ] && grep -qE "^Types:[[:space:]]*deb([[:space:]]|$)" "$source"; then output="/etc/apt/sources.list.d/build-deps-$(basename "$source")"; sed -E "s/^Types:[[:space:]]*deb([[:space:]]*)$/Types: deb-src/" "$source" > "$output"; fi; done'
 
   - echo "========== APT SOURCE DEFINITIONS =========="
   - grep -R -n -E '^(Types|URIs|Suites|Components)' /etc/apt/sources.list.d/
