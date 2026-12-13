@@ -5,20 +5,23 @@ commands:
   - set -eux
   - export DEBIAN_FRONTEND=noninteractive
   - export DEB_BUILD_OPTIONS=nocheck
-  - echo "========== MUTTER BUILD DIAGNOSTICS =========="
+  - echo "========== MUTTER BUILD START =========="
   - cat /etc/os-release
-  - uname -a
-  - echo "========== APT SOURCE CONFIGURATION =========="
-  - cat /etc/apt/sources.list.d/*.sources
-  - find /etc/apt/sources.list.d -maxdepth 1 -type f -name '*.sources' -exec sed -i '/^Types:/ { /deb-src/! s/\<deb\>/deb deb-src/; }' {} +
-  - echo "========== UPDATE APT =========="
-  - apt-get update
-  - echo "========== PACKAGE CANDIDATES =========="
+  - echo "========== APT CONFIGURATION =========="
+  - apt-get --version
+  - find /etc/apt -maxdepth 3 -type f
+  - echo "========== APT SOURCE DEFINITIONS =========="
+  - grep -R -n -E '^(Types|URIs|Suites|Components|deb |deb-src )' /etc/apt/sources.list /etc/apt/sources.list.d
+  - echo "========== UPDATE APT INDEXES =========="
+  - apt-get -o APT::Update::Error-Mode=any -o Acquire::Retries=3 update
+  - echo "========== MUTTER PACKAGE CANDIDATE =========="
   - apt-cache policy mutter
+  - echo "========== CHECK MUTTER SOURCE AVAILABILITY =========="
+  - apt-cache showsrc mutter
   - echo "========== INSTALL BUILD TOOLS =========="
   - apt-get install -y --no-install-recommends build-essential devscripts debhelper dpkg-dev meson ninja-build pkg-config curl xz-utils gettext python3 python3-pip
   - echo "========== INSTALL MUTTER BUILD DEPENDENCIES =========="
-  - apt-get build-dep -y mutter
+  - apt-get -o Debug::pkgProblemResolver=yes build-dep -y mutter
   - echo "========== VERIFY BUILD TOOLS =========="
   - meson --version
   - ninja --version
@@ -32,12 +35,12 @@ commands:
   - cd mutter-51.2
   - echo "========== MESON CONFIGURATION =========="
   - meson setup build --prefix=/usr --libdir=/usr/lib/x86_64-linux-gnu --libexecdir=/usr/libexec --sysconfdir=/etc --buildtype=release -Dtests=false -Ddocs=false -Dinstalled_tests=false
-  - echo "========== MESON CONFIGURATION SUMMARY =========="
+  - echo "========== MESON SUMMARY =========="
   - meson configure build
-  - echo "========== COMPILE MUTTER =========="
+  - echo "========== MUTTER COMPILATION =========="
   - ninja -C build -v
-  - echo "========== INSTALL MUTTER =========="
+  - echo "========== MUTTER INSTALLATION =========="
   - ninja -C build install
-  - echo "========== VERIFY INSTALLED MUTTER =========="
+  - echo "========== INSTALLED VERSION =========="
   - mutter --version
-  - echo "========== MUTTER BUILD FINISHED =========="
+  - echo "========== MUTTER BUILD SUCCESS =========="
