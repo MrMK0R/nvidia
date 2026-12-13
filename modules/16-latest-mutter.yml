@@ -2,62 +2,42 @@ name: latest-mutter
 type: shell
 
 commands:
-  - >-
-    sh -ec 'set -eu;
-    export DEBIAN_FRONTEND=noninteractive;
-    VERSION="51.2";
-    BUILD="/tmp/mutter-build";
-    echo "Preparing Debian source repositories...";
-    if [ -d /etc/apt/sources.list.d ]; then
-      for f in /etc/apt/sources.list.d/*.sources; do
-        [ -f "$f" ] || continue;
-        if grep -q "^Types:.*deb" "$f" && ! grep -q "^Types:.*deb-src" "$f"; then
-          sed -i "/^Types:/s/deb/deb deb-src/" "$f";
-        fi;
-      done;
-      for f in /etc/apt/sources.list.d/*.list; do
-        [ -f "$f" ] || continue;
-        sed -i "/^deb /s/^deb /deb-src /" "$f";
-      done;
-    fi;
-    echo "Updating package indexes...";
-    apt-get update;
-    echo "Installing Debian Mutter build dependencies...";
-    apt-get install -y --no-install-recommends
-      build-essential
-      devscripts
-      debhelper
-      dpkg-dev
-      meson
-      ninja-build
-      pkg-config
-      curl
-      xz-utils
-      gettext
-      python3
-      python3-pip;
-    apt-get build-dep -y mutter;
-    echo "Downloading upstream Mutter ${VERSION}...";
-    mkdir -p "$BUILD";
-    cd "$BUILD";
-    curl -fL "https://download.gnome.org/sources/mutter/51/mutter-${VERSION}.tar.xz" -o mutter.tar.xz;
-    tar -xf mutter.tar.xz;
-    cd "mutter-${VERSION}";
-    echo "Configuring Mutter...";
-    meson setup build
-      --prefix=/usr
-      --libdir=/usr/lib/x86_64-linux-gnu
-      --libexecdir=/usr/libexec
-      --sysconfdir=/etc
-      --buildtype=release
-      -Dtests=false
-      -Ddocs=false
-      -Dinstalled_tests=false;
-    echo "Building Mutter...";
-    ninja -C build;
-    echo "Installing Mutter...";
-    ninja -C build install;
-    echo "Checking installed version...";
-    mutter --version;
-    rm -rf "$BUILD";
-    echo "Mutter ${VERSION} installation completed."'
+  - set -eux
+  - export DEBIAN_FRONTEND=noninteractive
+  - export DEB_BUILD_OPTIONS=nocheck
+  - echo "========== MUTTER BUILD DIAGNOSTICS =========="
+  - cat /etc/os-release
+  - uname -a
+  - echo "========== APT SOURCE CONFIGURATION =========="
+  - cat /etc/apt/sources.list.d/*.sources
+  - find /etc/apt/sources.list.d -maxdepth 1 -type f -name '*.sources' -exec sed -i '/^Types:/ { /deb-src/! s/\<deb\>/deb deb-src/; }' {} +
+  - echo "========== UPDATE APT =========="
+  - apt-get update
+  - echo "========== PACKAGE CANDIDATES =========="
+  - apt-cache policy mutter
+  - echo "========== INSTALL BUILD TOOLS =========="
+  - apt-get install -y --no-install-recommends build-essential devscripts debhelper dpkg-dev meson ninja-build pkg-config curl xz-utils gettext python3 python3-pip
+  - echo "========== INSTALL MUTTER BUILD DEPENDENCIES =========="
+  - apt-get build-dep -y mutter
+  - echo "========== VERIFY BUILD TOOLS =========="
+  - meson --version
+  - ninja --version
+  - gcc --version
+  - echo "========== DOWNLOAD MUTTER 51.2 =========="
+  - mkdir -p /tmp/mutter-build
+  - cd /tmp/mutter-build
+  - curl --fail --show-error --location https://download.gnome.org/sources/mutter/51/mutter-51.2.tar.xz --output mutter.tar.xz
+  - sha256sum mutter.tar.xz
+  - tar -xJf mutter.tar.xz
+  - cd mutter-51.2
+  - echo "========== MESON CONFIGURATION =========="
+  - meson setup build --prefix=/usr --libdir=/usr/lib/x86_64-linux-gnu --libexecdir=/usr/libexec --sysconfdir=/etc --buildtype=release -Dtests=false -Ddocs=false -Dinstalled_tests=false
+  - echo "========== MESON CONFIGURATION SUMMARY =========="
+  - meson configure build
+  - echo "========== COMPILE MUTTER =========="
+  - ninja -C build -v
+  - echo "========== INSTALL MUTTER =========="
+  - ninja -C build install
+  - echo "========== VERIFY INSTALLED MUTTER =========="
+  - mutter --version
+  - echo "========== MUTTER BUILD FINISHED =========="
