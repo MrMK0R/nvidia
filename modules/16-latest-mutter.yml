@@ -3,19 +3,16 @@ type: shell
 
 commands:
   - >-
-    sh -ec '
-    set -eu;
-
+    sh -ec 'set -eu;
     VERSION="51.2";
     PREFIX="/usr";
     BUILD="/tmp/mutter-build";
-
     echo "Installing Mutter build dependencies...";
-
     apt-get update;
-
     apt-get install -y --no-install-recommends
     build-essential
+    curl
+    xz-utils
     meson
     ninja-build
     pkg-config
@@ -78,48 +75,20 @@ commands:
     libcap-dev
     libselinux1-dev
     libfuse3-dev
-    libudev-dev
-    libei-dev
-    libmutter-51-0
-    ;
-
+    libei-dev;
     echo "Downloading Mutter ${VERSION}...";
-
     mkdir -p "$BUILD";
     cd "$BUILD";
-
-    curl -fL
-    "https://download.gnome.org/sources/mutter/51/mutter-${VERSION}.tar.xz"
-    -o mutter.tar.xz;
-
+    curl -fL "https://download.gnome.org/sources/mutter/51/mutter-${VERSION}.tar.xz" -o mutter.tar.xz;
     tar -xf mutter.tar.xz;
     cd "mutter-${VERSION}";
-
     echo "Configuring Mutter...";
-
-    meson setup build
-    --prefix="$PREFIX"
-    --libdir=/usr/lib/x86_64-linux-gnu
-    --libexecdir=/usr/libexec
-    --sysconfdir=/etc
-    --buildtype=release
-    -Dtests=false
-    -Ddocs=false
-    -Dinstalled_tests=false;
-
+    meson setup build --prefix="$PREFIX" --libdir=/usr/lib/x86_64-linux-gnu --libexecdir=/usr/libexec --sysconfdir=/etc --buildtype=release -Dtests=false -Ddocs=false -Dinstalled_tests=false;
     echo "Compiling Mutter...";
-
     ninja -C build;
-
     echo "Installing Mutter...";
-
     ninja -C build install;
-
     echo "Verifying installation...";
-
     mutter --version;
-
     rm -rf "$BUILD";
-
-    echo "Mutter ${VERSION} build and installation completed.";
-    '
+    echo "Mutter ${VERSION} build and installation completed."'
