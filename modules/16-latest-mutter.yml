@@ -2,37 +2,20 @@ name: latest-mutter
 type: shell
 
 commands:
-  - |
-    set -eu
-
-    TARGET_VERSION="51.2"
-
-    echo "Checking available Mutter packages..."
-
-    apt-get update
-
-    echo "Available Mutter versions:"
-    apt-cache policy mutter
-
-    CANDIDATE="$(apt-cache policy mutter | awk '/Candidate:/ {print $2; exit}')"
-
+  - >-
+    sh -ec '
+    TARGET_VERSION="51.2";
+    echo "Checking Mutter version...";
+    apt-get update;
+    CANDIDATE="$(apt-cache policy mutter | awk "/Candidate:/ {print \$2; exit}")";
     if [ -z "$CANDIDATE" ] || [ "$CANDIDATE" = "(none)" ]; then
-      echo "ERROR: No Mutter installation candidate."
-      exit 1
-    fi
-
-    echo "Candidate: $CANDIDATE"
-
+      echo "ERROR: No Mutter candidate found";
+      exit 1;
+    fi;
+    echo "Mutter candidate: $CANDIDATE";
     if ! dpkg --compare-versions "$CANDIDATE" ge "$TARGET_VERSION"; then
-      echo "ERROR: Mutter $TARGET_VERSION or newer is required."
-      echo "Available candidate: $CANDIDATE"
-      echo "Refusing to install an older or incompatible package."
-      exit 1
-    fi
-
-    echo "Checking package dependencies..."
-
-    apt-get -s install mutter
-
-    echo "Mutter candidate passed version validation."
-    echo "Review dependency compatibility before installation."
+      echo "ERROR: Mutter 51.2 or newer required";
+      exit 1;
+    fi;
+    echo "Mutter version check passed.";
+    '
