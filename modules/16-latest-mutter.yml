@@ -3,19 +3,14 @@ type: shell
 
 commands:
   - >-
-    sh -ec '
-    TARGET_VERSION="51.2";
-    echo "Checking Mutter version...";
-    apt-get update;
-    CANDIDATE="$(apt-cache policy mutter | awk "/Candidate:/ {print \$2; exit}")";
-    if [ -z "$CANDIDATE" ] || [ "$CANDIDATE" = "(none)" ]; then
-      echo "ERROR: No Mutter candidate found";
+    sh -ec 'echo "Checking Mutter package availability";
+    apt-cache policy mutter;
+    candidate="$(apt-cache policy mutter | awk "/Candidate:/ {print \$2; exit}")";
+    test -n "$candidate" && test "$candidate" != "(none)";
+    echo "Available Mutter candidate: $candidate";
+    if ! dpkg --compare-versions "$candidate" ge "51.2"; then
+      echo "Mutter 51.2 is not available in the configured repositories.";
+      echo "Refusing to install an incompatible version.";
       exit 1;
     fi;
-    echo "Mutter candidate: $CANDIDATE";
-    if ! dpkg --compare-versions "$CANDIDATE" ge "$TARGET_VERSION"; then
-      echo "ERROR: Mutter 51.2 or newer required";
-      exit 1;
-    fi;
-    echo "Mutter version check passed.";
-    '
+    echo "Mutter version requirement satisfied."'
