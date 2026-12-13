@@ -3,14 +3,123 @@ type: shell
 
 commands:
   - >-
-    sh -ec 'echo "Checking Mutter package availability";
-    apt-cache policy mutter;
-    candidate="$(apt-cache policy mutter | awk "/Candidate:/ {print \$2; exit}")";
-    test -n "$candidate" && test "$candidate" != "(none)";
-    echo "Available Mutter candidate: $candidate";
-    if ! dpkg --compare-versions "$candidate" ge "51.2"; then
-      echo "Mutter 51.2 is not available in the configured repositories.";
-      echo "Refusing to install an incompatible version.";
-      exit 1;
-    fi;
-    echo "Mutter version requirement satisfied."'
+    sh -ec '
+    set -eu;
+
+    VERSION="51.2";
+    PREFIX="/usr";
+    BUILD="/tmp/mutter-build";
+
+    echo "Installing Mutter build dependencies...";
+
+    apt-get update;
+
+    apt-get install -y --no-install-recommends
+    build-essential
+    meson
+    ninja-build
+    pkg-config
+    gettext
+    python3
+    python3-pip
+    python3-setuptools
+    libglib2.0-dev
+    libgnome-desktop-4-dev
+    libgtk-4-dev
+    libpango1.0-dev
+    libgdk-pixbuf-2.0-dev
+    libgraphene-1.0-dev
+    libwayland-dev
+    libwayland-egl-backend-dev
+    wayland-protocols
+    libxkbcommon-dev
+    libinput-dev
+    libudev-dev
+    libdrm-dev
+    libgbm-dev
+    libegl-dev
+    libgles-dev
+    libgl-dev
+    libsystemd-dev
+    libpipewire-0.3-dev
+    libgudev-1.0-dev
+    libwacom-dev
+    libstartup-notification0-dev
+    libxcb-randr0-dev
+    libxcb-res0-dev
+    libxcb-xfixes0-dev
+    libxcb-shape0-dev
+    libxcb-xkb-dev
+    libxcb-image0-dev
+    libx11-dev
+    libxrandr-dev
+    libxfixes-dev
+    libxi-dev
+    libsm-dev
+    libice-dev
+    libxext-dev
+    libxrender-dev
+    libxcomposite-dev
+    libxdamage-dev
+    libxinerama-dev
+    libxtst-dev
+    libxcursor-dev
+    libxkbfile-dev
+    libdisplay-info-dev
+    libliftoff-dev
+    libcolord-dev
+    liblcms2-dev
+    libsysprof-capture-4-dev
+    libjson-glib-dev
+    libpolkit-gobject-1-dev
+    libgnutls28-dev
+    libp11-kit-dev
+    libseccomp-dev
+    libcap-dev
+    libselinux1-dev
+    libfuse3-dev
+    libudev-dev
+    libei-dev
+    libmutter-51-0
+    ;
+
+    echo "Downloading Mutter ${VERSION}...";
+
+    mkdir -p "$BUILD";
+    cd "$BUILD";
+
+    curl -fL
+    "https://download.gnome.org/sources/mutter/51/mutter-${VERSION}.tar.xz"
+    -o mutter.tar.xz;
+
+    tar -xf mutter.tar.xz;
+    cd "mutter-${VERSION}";
+
+    echo "Configuring Mutter...";
+
+    meson setup build
+    --prefix="$PREFIX"
+    --libdir=/usr/lib/x86_64-linux-gnu
+    --libexecdir=/usr/libexec
+    --sysconfdir=/etc
+    --buildtype=release
+    -Dtests=false
+    -Ddocs=false
+    -Dinstalled_tests=false;
+
+    echo "Compiling Mutter...";
+
+    ninja -C build;
+
+    echo "Installing Mutter...";
+
+    ninja -C build install;
+
+    echo "Verifying installation...";
+
+    mutter --version;
+
+    rm -rf "$BUILD";
+
+    echo "Mutter ${VERSION} build and installation completed.";
+    '
