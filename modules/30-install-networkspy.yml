@@ -1,16 +1,19 @@
 name: install-networkspy-latest
 type: shell
+
 commands:
   - echo "NetworkSpy cache key ${NETWORKSPY_CACHE_BUST:-local}"
   - apt-get update
   - apt-get install -y --no-install-recommends ca-certificates curl jq
   - ARCH="$(dpkg --print-architecture)"
   - 'case "$ARCH" in amd64|arm64) ;; *) echo "Unsupported architecture $ARCH" >&2; exit 1 ;; esac'
-  - curl -fsSL --retry 5 "https://api.github.com/repos/NetworkSpyHQ/NetworkSpy/releases/latest" -o /tmp/networkspy-release.json
-  - VERSION="$(jq -r '.tag_name // empty' /tmp/networkspy-release.json)"
-  - 'test -n "$VERSION" || { echo "ERROR: Could not determine the latest NetworkSpy version" >&2; exit 1; }'
-  - URL="$(jq -r --arg arch "$ARCH" '.assets[]? | select(.name | endswith("_" + $arch + ".deb")) | .browser_download_url' /tmp/networkspy-release.json | head -n1)"
-  - 'test -n "$URL" || { echo "ERROR: No Linux .deb package available for $ARCH in NetworkSpy $VERSION" >&2; exit 1; }'
+  - curl -fsSL --retry 5 "https://networkspy.app/latest" -o /tmp/networkspy-latest.json
+  - VERSION="$(jq -r '.version // empty' /tmp/networkspy-latest.json)"
+  - 'test -n "$VERSION" || { echo "ERROR: NetworkSpy version endpoint returned no version" >&2; exit 1; }'
+  - 'case "$VERSION" in v*) ;; *) VERSION="v$VERSION" ;; esac'
+  - VERSION_NUM="${VERSION#v}"
+  - FILENAME="Network.Spy_${VERSION_NUM}_${ARCH}.deb"
+  - URL="https://github.com/NetworkSpyHQ/NetworkSpy/releases/download/${VERSION}/${FILENAME}"
   - echo "Downloading NetworkSpy $VERSION for $ARCH"
   - curl -fL --retry 5 "$URL" -o /tmp/networkspy.deb
   - PACKAGE="$(dpkg-deb -f /tmp/networkspy.deb Package)"
@@ -20,4 +23,4 @@ commands:
   - INSTALLED_VERSION="$(dpkg-query -W -f='${Version}' "$PACKAGE")"
   - 'test "$INSTALLED_VERSION" = "$PACKAGE_VERSION"'
   - echo "Successfully installed $PACKAGE $INSTALLED_VERSION"
-  - rm -f /tmp/networkspy.deb /tmp/networkspy-release.json
+  - rm -f /tmp/networkspy.deb /tmp/networkspy-latest.json

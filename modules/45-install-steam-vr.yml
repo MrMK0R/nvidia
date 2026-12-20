@@ -1,27 +1,49 @@
 
-name: install-networkspy-latest
+name: install-steam
 type: shell
 
+sources:
+  - type: file
+    url: https://cdn.fastly.steamstatic.com/client/installer/steam.deb
+
 commands:
-  - echo "NetworkSpy cache key ${NETWORKSPY_CACHE_BUST:-local}"
+  # Verify architecture and package.
+  - test "$(dpkg --print-architecture)" = "amd64"
+  - test -s /sources/install-steam/steam/install-steam.deb
+
+  # Enable 32-bit architecture.
+  - dpkg --add-architecture i386
+
+  # Keep Vanilla OS repositories amd64-only.
+  - 'test -f /etc/apt/sources.list.d/vanilla-base.sources && sed -i "/^Architectures:/d; /^Types:/a Architectures: amd64" /etc/apt/sources.list.d/vanilla-base.sources'
+
+  # Remove old i386 repository definitions.
+  - rm -f /etc/apt/sources.list.d/debian-i386.sources
+  - rm -f /etc/apt/sources.list.d/vanilla-i386.sources
+
+  # Add a newer Debian snapshot for Steam's 32-bit dependencies.
+  - 'printf "%s\n" "Types: deb" "URIs: https://snapshot.debian.org/archive/debian/20261212T000000Z/" "Suites: sid" "Components: main contrib non-free non-free-firmware" "Architectures: i386" "Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg" "Check-Valid-Until: no" > /etc/apt/sources.list.d/steam-debian.sources'
+
+  # Refresh repositories.
   - apt-get update
-  - apt-get install -y --no-install-recommends ca-certificates curl jq
-  - ARCH="$(dpkg --print-architecture)"
-  - 'case "$ARCH" in amd64|arm64) ;; *) echo "Unsupported architecture $ARCH" >&2; exit 1 ;; esac'
-  - curl -fsSL --retry 5 "https://networkspy.app/latest" -o /tmp/networkspy-latest.json
-  - VERSION="$(jq -r '.version // empty' /tmp/networkspy-latest.json)"
-  - 'test -n "$VERSION" || { echo "ERROR: NetworkSpy version endpoint returned no version" >&2; exit 1; }'
-  - 'case "$VERSION" in v*) ;; *) VERSION="v$VERSION" ;; esac'
-  - VERSION_NUM="${VERSION#v}"
-  - FILENAME="Network.Spy_${VERSION_NUM}_${ARCH}.deb"
-  - URL="https://github.com/NetworkSpyHQ/NetworkSpy/releases/download/${VERSION}/${FILENAME}"
-  - echo "Downloading NetworkSpy $VERSION for $ARCH"
-  - curl -fL --retry 5 "$URL" -o /tmp/networkspy.deb
-  - PACKAGE="$(dpkg-deb -f /tmp/networkspy.deb Package)"
-  - PACKAGE_VERSION="$(dpkg-deb -f /tmp/networkspy.deb Version)"
-  - echo "Installing $PACKAGE version $PACKAGE_VERSION"
-  - apt-get install -y --allow-downgrades /tmp/networkspy.deb
-  - INSTALLED_VERSION="$(dpkg-query -W -f='${Version}' "$PACKAGE")"
-  - 'test "$INSTALLED_VERSION" = "$PACKAGE_VERSION"'
-  - echo "Successfully installed $PACKAGE $INSTALLED_VERSION"
-  - rm -f /tmp/networkspy.deb /tmp/networkspy-latest.json
+
+  # Install 32-bit GCC runtime without outdated version pins.
+  - apt-get install -y --no-install-recommends gcc-16-base:i386 libgcc-s1:i386
+
+  # Verify runtime versions match.
+  - 'test "$(dpkg-query -W -f="${Version}" libgcc-s1:amd64)" = "$(dpkg-query -W -f="${Version}" libgcc-s1:i386)"'
+
+  # Install Steam 32-bit dependencies.
+  - apt-get install -y --no-install-recommends steam-libs-i386:i386
+
+  # Install Steam.
+  - apt-get install -y --no-install-recommends /sources/install-steam/steam/install-steam.deb
+
+  # Verify installation.
+  - 'test "$(dpkg-query -W -f="${db:Status-Status}" steam-launcher)" = "installed"'
+
+  # Verify architecture synchronization.
+  - 'test "$(dpkg-query -W -f="${Version}" libgcc-s1:amd64)" = "$(dpkg-query -W -f="${Version}" libgcc-s1:i386)"'
+
+  # Remove temporary repository.
+  - rm -f /etc/apt/sources.list.d/steam-debian.sources
