@@ -9,7 +9,11 @@ commands:
   - case "$ARCH" in amd64|arm64) ;; *) echo "Unsupported architecture $ARCH"; exit 1 ;; esac
   - curl -fL --retry 5 "https://github.com/NetworkSpyHQ/NetworkSpy/releases" -o /tmp/releases.html
   - URL="$(grep -oP 'https://github\.com/NetworkSpyHQ/NetworkSpy/releases/download/[^"]+/_\K[^"]+\.deb' /tmp/releases.html | sort -V | tail -n1)"
-  - if [ -z "$URL" ]; then echo "ERROR: No matching NetworkSpy release found for $ARCH" >&2; exit 1; fi
+  - >-
+    if [ -z "$URL" ]; then
+      echo "ERROR: No matching NetworkSpy release found for $ARCH" >&2
+      exit 1
+    fi
   - FULL_URL="https://github.com$URL"
   - echo "Downloading $FULL_URL"
   - curl -fL --retry 5 "$FULL_URL" -o /tmp/networkspy.deb
