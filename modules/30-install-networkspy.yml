@@ -1,23 +1,23 @@
-
 name: install-networkspy-latest
 type: shell
 commands:
   - echo "NetworkSpy cache key ${NETWORKSPY_CACHE_BUST:-local}"
   - apt-get update
-  - apt-get install -y --no-install-recommends ca-certificates curl
+  - apt-get install -y --no-install-recommends ca-certificates curl jq
   - ARCH="$(dpkg --print-architecture)"
   - 'case "$ARCH" in amd64|arm64) ;; *) echo "Unsupported architecture $ARCH" >&2; exit 1 ;; esac'
-  - curl -fL --retry 5 "https://github.com/NetworkSpyHQ/NetworkSpy/releases" -o /tmp/releases.html
-  - URL="$(grep -oP 'https://github\.com/NetworkSpyHQ/NetworkSpy/releases/download/[^"]+/_\K[^"]+\.deb' /tmp/releases.html | sort -V | tail -n1)"
-  - 'test -n "$URL" || { echo "ERROR: No matching NetworkSpy release found for $ARCH" >&2; exit 1; }'
-  - FULL_URL="https://github.com$URL"
-  - echo "Downloading $FULL_URL"
-  - curl -fL --retry 5 "$FULL_URL" -o /tmp/networkspy.deb
+  - curl -fsSL --retry 5 "https://api.github.com/repos/NetworkSpyHQ/NetworkSpy/releases/latest" -o /tmp/networkspy-release.json
+  - VERSION="$(jq -r '.tag_name // empty' /tmp/networkspy-release.json)"
+  - 'test -n "$VERSION" || { echo "ERROR: Could not determine the latest NetworkSpy version" >&2; exit 1; }'
+  - URL="$(jq -r --arg arch "$ARCH" '.assets[]? | select(.name | endswith("_" + $arch + ".deb")) | .browser_download_url' /tmp/networkspy-release.json | head -n1)"
+  - 'test -n "$URL" || { echo "ERROR: No Linux .deb package available for $ARCH in NetworkSpy $VERSION" >&2; exit 1; }'
+  - echo "Downloading NetworkSpy $VERSION for $ARCH"
+  - curl -fL --retry 5 "$URL" -o /tmp/networkspy.deb
   - PACKAGE="$(dpkg-deb -f /tmp/networkspy.deb Package)"
-  - VERSION="$(dpkg-deb -f /tmp/networkspy.deb Version)"
-  - echo "Installing $PACKAGE version $VERSION"
+  - PACKAGE_VERSION="$(dpkg-deb -f /tmp/networkspy.deb Version)"
+  - echo "Installing $PACKAGE version $PACKAGE_VERSION"
   - apt-get install -y --allow-downgrades /tmp/networkspy.deb
   - INSTALLED_VERSION="$(dpkg-query -W -f='${Version}' "$PACKAGE")"
-  - 'test "$INSTALLED_VERSION" = "$VERSION"'
-  - echo "Installed $PACKAGE $INSTALLED_VERSION"
-  - rm -f /tmp/networkspy.deb /tmp/releases.html
+  - 'test "$INSTALLED_VERSION" = "$PACKAGE_VERSION"'
+  - echo "Successfully installed $PACKAGE $INSTALLED_VERSION"
+  - rm -f /tmp/networkspy.deb /tmp/networkspy-release.json
