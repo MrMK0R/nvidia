@@ -11,32 +11,41 @@ commands:
 
   - case "$ARCH" in amd64|arm64) ;; *) echo "Unsupported architecture $ARCH"; exit 1 ;; esac
 
-  - curl -fL --retry 5 -H "Accept: application/vnd.github+json" "https://api.github.com/repos/NetworkSpyHQ/NetworkSpy/releases?per_page=30" -o /tmp/networkspy-releases.json
+  - >-
+    curl -fL --retry 5 "https://github.com/NetworkSpyHQ/NetworkSpy/releases" -o /tmp/releases.html
 
   - >-
-      URL="$(jq -er --arg suffix "_${ARCH}.deb"
-      '[.[] | select(.draft == false) | . as $release |
-      .assets[]? | select(.name | endswith($suffix)) |
-      {url: .browser_download_url, published: $release.published_at}]
-      | sort_by(.published) | reverse | .[0].url'
-      /tmp/networkspy-releases.json)"
+    URL="$(grep -oP 'https://github\.com/NetworkSpyHQ/NetworkSpy/releases/download/[^"]+/_\K[^"]+\.deb' /tmp/releases.html | sort -V | tail -n1)"
 
-  - echo "Downloading $URL"
+  - >-
+    if [ -z "$URL" ]; then
+      echo "ERROR: No matching NetworkSpy release found for $ARCH" >&2
+      exit 1
+    fi
 
-  - curl -fL --retry 5 "$URL" -o /tmp/networkspy.deb
+  - >-
+    FULL_URL="https://github.com$URL"
+    echo "Downloading $FULL_URL"
 
-  - PACKAGE="$(dpkg-deb -f /tmp/networkspy.deb Package)"
+  - >-
+    curl -fL --retry 5 "$FULL_URL" -o /tmp/networkspy.deb
 
-  - VERSION="$(dpkg-deb -f /tmp/networkspy.deb Version)"
+  - >-
+    PACKAGE="$(dpkg-deb -f /tmp/networkspy.deb Package)"
+
+  - >-
+    VERSION="$(dpkg-deb -f /tmp/networkspy.deb Version)"
 
   - echo "Installing $PACKAGE version $VERSION"
 
-  - apt-get install -y --allow-downgrades /tmp/networkspy.deb
+  - >-
+    apt-get install -y --allow-downgrades /tmp/networkspy.deb
 
-  - INSTALLED_VERSION="$(dpkg-query -W -f='${Version}' "$PACKAGE")"
+  - >-
+    INSTALLED_VERSION="$(dpkg-query -W -f='${Version}' "$PACKAGE")"
 
   - test "$INSTALLED_VERSION" = "$VERSION"
 
   - echo "Installed $PACKAGE $INSTALLED_VERSION"
 
-  - rm -f /tmp/networkspy.deb /tmp/networkspy-releases.json
+  - rm -f /tmp/networkspy.deb /tmp/releases.html
