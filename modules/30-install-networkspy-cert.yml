@@ -1,6 +1,0 @@
-name: trust-networkspy-ca
-type: shell
-commands:
-  - test -f /usr/local/share/ca-certificates/network-spy.crt
-  - chmod 0644 /usr/local/share/ca-certificates/network-spy.crt
-  - update-ca-certificates
