@@ -3,7 +3,7 @@ type: shell
 commands:
   - echo "NetworkSpy cache key ${NETWORKSPY_CACHE_BUST:-local}"
   - apt-get update
-  - apt-get install -y --no-install-recommends ca-certificates curl jq
+  - apt-get install -y --no-install-recommends ca-certificates curl sed
   - ARCH="$(dpkg --print-architecture)"
   - case "$ARCH" in amd64|arm64) ;; *) echo "Unsupported architecture $ARCH"; exit 1 ;; esac
   - >-
@@ -11,7 +11,7 @@ commands:
     "https://github.com/NetworkSpyHQ/NetworkSpy/releases"
     -o /tmp/networkspy-releases.html
   - >-
-    TAG="$(grep -oP 'releases/tag/v\K[0-9][0-9.]*' /tmp/networkspy-releases.html | head -1)" &&
+    TAG="$(sed -n 's/.*releases\/tag\/v\([0-9][0-9.]*\).*/\1/p' /tmp/networkspy-releases.html | head -1)" &&
     echo "Detected latest release: v${TAG}"
   - >-
     curl -fL --retry 5
