@@ -2,47 +2,19 @@ name: install-networkspy-latest
 type: shell
 commands:
   - echo "NetworkSpy cache key ${NETWORKSPY_CACHE_BUST:-local}"
-
   - apt-get update
-
   - apt-get install -y --no-install-recommends ca-certificates curl jq
-
   - ARCH="$(dpkg --print-architecture)"
-
   - case "$ARCH" in amd64|arm64) ;; *) echo "Unsupported architecture $ARCH"; exit 1 ;; esac
-
   - >-
-      curl -fL --retry 5
-      "https://api.github.com/repos/NetworkSpyHQ/NetworkSpy/releases?per_page=30"
-      -o /tmp/networkspy-releases.json
-
-  - >-
-      URL="$(jq -er --arg suffix "_${ARCH}.deb"
-      '[.[] | select(.draft == false) | .assets[]?
-      | select(.name | endswith($suffix))]
-      | sort_by(.created_at)
-      | last
-      | .browser_download_url'
-      /tmp/networkspy-releases.json)"
-
-  - test -n "$URL"
-
-  - echo "Downloading $URL"
-
-  - curl -fL --retry 5 "$URL" -o /tmp/networkspy.deb
-
+    curl -fL --retry 5
+    "https://github.com/NetworkSpyHQ/NetworkSpy/releases/download/v2.0.0/networkspy_${ARCH}.deb"
+    -o /tmp/networkspy.deb
   - PACKAGE="$(dpkg-deb -f /tmp/networkspy.deb Package)"
-
   - VERSION="$(dpkg-deb -f /tmp/networkspy.deb Version)"
-
   - echo "Installing $PACKAGE version $VERSION"
-
   - apt-get install -y --allow-downgrades /tmp/networkspy.deb
-
   - INSTALLED_VERSION="$(dpkg-query -W -f='${Version}' "$PACKAGE")"
-
   - test "$INSTALLED_VERSION" = "$VERSION"
-
   - echo "Installed $PACKAGE $INSTALLED_VERSION"
-
-  - rm -f /tmp/networkspy.deb /tmp/networkspy-releases.json
+  - rm -f /tmp/networkspy.deb
