@@ -8,7 +8,14 @@ commands:
   - case "$ARCH" in amd64|arm64) ;; *) echo "Unsupported architecture $ARCH"; exit 1 ;; esac
   - >-
     curl -fL --retry 5
-    "https://github.com/NetworkSpyHQ/NetworkSpy/releases/download/v2.0.0/networkspy_${ARCH}.deb"
+    "https://github.com/NetworkSpyHQ/NetworkSpy/releases"
+    -o /tmp/networkspy-releases.html
+  - >-
+    TAG="$(grep -oP 'releases/tag/v\K[0-9][0-9.]*' /tmp/networkspy-releases.html | head -1)" &&
+    echo "Detected latest release: v${TAG}"
+  - >-
+    curl -fL --retry 5
+    "https://github.com/NetworkSpyHQ/NetworkSpy/releases/download/v${TAG}/networkspy_${ARCH}.deb"
     -o /tmp/networkspy.deb
   - PACKAGE="$(dpkg-deb -f /tmp/networkspy.deb Package)"
   - VERSION="$(dpkg-deb -f /tmp/networkspy.deb Version)"
@@ -17,4 +24,4 @@ commands:
   - INSTALLED_VERSION="$(dpkg-query -W -f='${Version}' "$PACKAGE")"
   - test "$INSTALLED_VERSION" = "$VERSION"
   - echo "Installed $PACKAGE $INSTALLED_VERSION"
-  - rm -f /tmp/networkspy.deb
+  - rm -f /tmp/networkspy.deb /tmp/networkspy-releases.html
