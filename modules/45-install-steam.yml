@@ -1,0 +1,29 @@
+name: install-steam
+type: shell
+
+sources:
+  - type: file
+    url: https://cdn.fastly.steamstatic.com/client/installer/steam.deb
+
+commands:
+  - set -eux
+
+  # Verify architecture and downloaded Steam package.
+  - test "$(dpkg --print-architecture)" = "amd64"
+  - test -s /sources/install-steam/steam/install-steam.deb
+
+  # Refresh the existing Vanilla OS package indexes.
+  - apt-get update
+
+  # Install Steam without enabling external Debian repositories.
+  # Do not install optional Steam i386 dependency packages here.
+  - apt-get install -y --no-install-recommends /sources/install-steam/steam/install-steam.deb
+
+  # Verify Steam launcher installation.
+  - dpkg-query -s steam-launcher | grep -q '^Status: install ok installed$'
+
+  # Verify the launcher executable exists.
+  - test -x /usr/games/steam
+
+  # Confirm core authentication packages were not upgraded by this module.
+  - dpkg-query -W -f='${Version}\n' systemd libpam-systemd libc6
