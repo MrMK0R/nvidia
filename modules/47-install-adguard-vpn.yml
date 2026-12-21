@@ -2,16 +2,13 @@ name: install-adguard-vpn
 type: shell
 
 commands:
-  # AdGuard VPN currently supports x86_64 on this system.
+  # Verify supported architecture and required tools.
   - test "$(uname -m)" = "x86_64"
-
-  # Ensure the installer dependencies are available.
   - command -v curl
   - command -v tar
 
-  # Run AdGuard's official installer.
-  # Install into /opt and create the executable link in /usr/local/bin.
-  - 'curl -fsSL https://raw.githubusercontent.com/AdguardTeam/AdGuardVPNCLI/HEAD/scripts/release/install.sh | sh -s -- -o /usr/local/bin -v -a y'
+  # Install AdGuard VPN with USER defined for its installer.
+  - 'curl -fsSL https://raw.githubusercontent.com/AdguardTeam/AdGuardVPNCLI/HEAD/scripts/release/install.sh | USER=root sh -s -- -o /usr/local/bin -v -a y'
 
   # Verify installation.
   - test -x /opt/adguardvpn_cli/adguardvpn-cli
