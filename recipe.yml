@@ -82,6 +82,8 @@ stages:
       - modules/35-nautilus-terminal-rightclick.yml
       - modules/40-gnome-appearance.yml
       - modules/45-install-steam-vr.yml
+      - modules/46-install-adguard.yml
+      - modules/47-install-adguard-vpn.yml
       - modules/50-laptop-goodies.yml
       - modules/60-media.yml
       - modules/80-printers.yml
@@ -91,6 +93,7 @@ stages:
       - modules/121-disable-ssh-daemon.yml
       - modules/130-plymouth.yml
       - modules/131-plymouth-theme-vanilla.yml
+      - modules/132-grub-theme-vanilla.yml
       - modules/140-password.yml
       - modules/160-utilities.yml
       - modules/170-gnome-software-vso-plugin.yml
