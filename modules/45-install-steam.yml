@@ -18,5 +18,5 @@ commands:
   # Verify launcher executable.
   - test -x /usr/games/steam
 
-  # Report core package versions.
-  - "dpkg-query -W -f='${Version}\n' systemd libpam-systemd libc6"
+  # Report core package versions without modifying them.
+  - dpkg-query -W systemd libpam-systemd libc6
