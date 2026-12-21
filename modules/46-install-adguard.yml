@@ -2,13 +2,14 @@ name: install-adguard-linux
 type: shell
 
 commands:
-  # Verify x86_64 architecture and required tools.
+  # Verify supported architecture and required tools.
   - test "$(uname -m)" = "x86_64"
   - command -v curl
 
-  # Install AdGuard using its official release installer.
-  - 'curl -fsSL https://raw.githubusercontent.com/AdguardTeam/AdGuardCLI/release/install.sh | sh -s -- -v'
+  # Install AdGuard CLI and automatically create its system command link.
+  - 'curl -fsSL https://raw.githubusercontent.com/AdguardTeam/AdGuardCLI/release/install.sh | sh -s -- -o /usr/local/bin -v'
 
   # Verify installation.
-  - command -v adguard-cli
+  - test -x /opt/adguard-cli/adguard-cli
+  - test -x /usr/local/bin/adguard-cli
   - adguard-cli --version
