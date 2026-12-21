@@ -1,3 +1,4 @@
+
 name: install-steam
 type: shell
 
@@ -19,14 +20,14 @@ commands:
 
   - apt-get update
 
-  - 'STEAM_LIBGCC_VERSION="$(dpkg-query -W -f="${Version}" libgcc-s1:amd64)" && apt-get install -y --no-install-recommends "libgcc-s1:i386=${STEAM_LIBGCC_VERSION}"'
+  - 'STEAM_LIBGCC_VERSION="$(dpkg-query -W -f="\${Version}" libgcc-s1:amd64)" && apt-get install -y --no-install-recommends "libgcc-s1:i386=${STEAM_LIBGCC_VERSION}"'
 
-  - 'test "$(dpkg-query -W -f="${Version}" libgcc-s1:amd64)" = "$(dpkg-query -W -f="${Version}" libgcc-s1:i386)"'
+  - 'test "$(dpkg-query -W -f="\${Version}" libgcc-s1:amd64)" = "$(dpkg-query -W -f="\${Version}" libgcc-s1:i386)"'
 
   - apt-get install -y --no-install-recommends steam-libs-i386:i386
 
   - apt-get install -y --no-install-recommends /sources/install-steam/steam/install-steam.deb
 
-  - 'test "$(dpkg-query -W -f="${db:Status-Status}" steam-launcher)" = "installed"'
+  - 'test "$(dpkg-query -W -f="\${db:Status-Status}" steam-launcher)" = "installed"'
 
-  - 'test "$(dpkg-query -W -f="${Version}" libgcc-s1:amd64)" = "$(dpkg-query -W -f="${Version}" libgcc-s1:i386)"'
+  - 'test "$(dpkg-query -W -f="\${Version}" libgcc-s1:amd64)" = "$(dpkg-query -W -f="\${Version}" libgcc-s1:i386)"'
