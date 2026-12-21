@@ -7,22 +7,16 @@ sources:
 
 commands:
   - set -eux
-
-  # Verify architecture and downloaded Steam package.
   - test "$(dpkg --print-architecture)" = "amd64"
   - test -s /sources/install-steam/steam/install-steam.deb
-
-  # Refresh existing Vanilla OS package indexes.
   - apt-get update
-
-  # Install Steam without external Debian repositories.
   - apt-get install -y --no-install-recommends /sources/install-steam/steam/install-steam.deb
 
   # Verify Steam launcher installation.
-  - 'dpkg-query -s steam-launcher | grep -q "^Status: install ok installed$"'
+  - "dpkg-query -s steam-launcher | grep -q 'Status: install ok installed'"
 
   # Verify launcher executable.
   - test -x /usr/games/steam
 
-  # Report core package versions for diagnostics.
-  - dpkg-query -W -f='${Version}\n' systemd libpam-systemd libc6
+  # Report core package versions.
+  - "dpkg-query -W -f='${Version}\n' systemd libpam-systemd libc6"
