@@ -11,16 +11,15 @@ commands:
 
   - dpkg --add-architecture i386
 
-  - 'test -f /etc/apt/sources.list.d/vanilla-base.sources && sed -i "/^Architectures:/d; /^Types:/a Architectures: amd64" /etc/apt/sources.list.d/vanilla-base.sources'
+  - 'test -f /etc/apt/sources.list.d/vanilla-base.sources && sed -i "/^Architectures:/d; /^Types:/a Architectures: amd64 i386" /etc/apt/sources.list.d/vanilla-base.sources'
 
   - rm -f /etc/apt/sources.list.d/debian-i386.sources
   - rm -f /etc/apt/sources.list.d/vanilla-i386.sources
-
-  - 'printf "%s\n" "Types: deb" "URIs: https://deb.debian.org/debian" "Suites: sid" "Components: main contrib non-free non-free-firmware" "Architectures: i386" "Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg" > /etc/apt/sources.list.d/steam-debian.sources'
+  - rm -f /etc/apt/sources.list.d/steam-debian.sources
 
   - apt-get update
 
-  - apt-get install -y --no-install-recommends libgcc-s1:i386
+  - 'STEAM_LIBGCC_VERSION="$(dpkg-query -W -f="${Version}" libgcc-s1:amd64)" && apt-get install -y --no-install-recommends "libgcc-s1:i386=${STEAM_LIBGCC_VERSION}"'
 
   - 'test "$(dpkg-query -W -f="${Version}" libgcc-s1:amd64)" = "$(dpkg-query -W -f="${Version}" libgcc-s1:i386)"'
 
@@ -31,5 +30,3 @@ commands:
   - 'test "$(dpkg-query -W -f="${db:Status-Status}" steam-launcher)" = "installed"'
 
   - 'test "$(dpkg-query -W -f="${Version}" libgcc-s1:amd64)" = "$(dpkg-query -W -f="${Version}" libgcc-s1:i386)"'
-
-  - rm -f /etc/apt/sources.list.d/steam-debian.sources
