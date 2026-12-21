@@ -1,4 +1,3 @@
-
 name: install-steam
 type: shell
 
@@ -12,22 +11,30 @@ commands:
 
   - dpkg --add-architecture i386
 
-  - 'test -f /etc/apt/sources.list.d/vanilla-base.sources && sed -i "/^Architectures:/d; /^Types:/a Architectures: amd64 i386" /etc/apt/sources.list.d/vanilla-base.sources'
+  # Keep the Vanilla OS snapshot for amd64 packages.
+  - 'test -f /etc/apt/sources.list.d/vanilla-base.sources && sed -i "/^Architectures:/d; /^Types:/a Architectures: amd64" /etc/apt/sources.list.d/vanilla-base.sources'
 
+  # Remove conflicting i386 repository definitions.
   - rm -f /etc/apt/sources.list.d/debian-i386.sources
   - rm -f /etc/apt/sources.list.d/vanilla-i386.sources
   - rm -f /etc/apt/sources.list.d/steam-debian.sources
 
+  # Use Debian Sid for matching amd64 and i386 Steam dependencies.
+  - 'printf "%s\n" "Types: deb" "URIs: https://deb.debian.org/debian" "Suites: sid" "Components: main contrib non-free non-free-firmware" "Architectures: amd64 i386" "Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg" > /etc/apt/sources.list.d/steam-debian.sources'
+
   - apt-get update
 
-  - 'STEAM_LIBGCC_VERSION="$(dpkg-query -W -f="\${Version}" libgcc-s1:amd64)" && apt-get install -y --no-install-recommends "libgcc-s1:i386=${STEAM_LIBGCC_VERSION}"'
+  # Install matching 64-bit and 32-bit GCC runtime packages.
+  - apt-get install -y --no-install-recommends libgcc-s1:amd64 libgcc-s1:i386
 
   - 'test "$(dpkg-query -W -f="\${Version}" libgcc-s1:amd64)" = "$(dpkg-query -W -f="\${Version}" libgcc-s1:i386)"'
 
+  # Install Steam's 32-bit runtime dependencies.
   - apt-get install -y --no-install-recommends steam-libs-i386:i386
 
+  # Install Steam.
   - apt-get install -y --no-install-recommends /sources/install-steam/steam/install-steam.deb
 
+  # Verify installation and multiarch compatibility.
   - 'test "$(dpkg-query -W -f="\${db:Status-Status}" steam-launcher)" = "installed"'
-
   - 'test "$(dpkg-query -W -f="\${Version}" libgcc-s1:amd64)" = "$(dpkg-query -W -f="\${Version}" libgcc-s1:i386)"'
