@@ -6,7 +6,7 @@ sources:
     url: https://cdn.fastly.steamstatic.com/client/installer/steam.deb
 
 commands:
-  # Verify architecture and package.
+  # Verify architecture and downloaded package.
   - test "$(dpkg --print-architecture)" = "amd64"
   - test -s /sources/install-steam/steam/install-steam.deb
 
@@ -19,15 +19,15 @@ commands:
     sed -i '/^Architectures:/d; /^Types:/a Architectures: amd64'
     /etc/apt/sources.list.d/vanilla-base.sources
 
-  # Remove old i386 repository definitions.
+  # Remove conflicting old i386 repositories.
   - rm -f /etc/apt/sources.list.d/debian-i386.sources
   - rm -f /etc/apt/sources.list.d/vanilla-i386.sources
 
-  # Use Debian snapshot with matching GCC runtime packages.
+  # Use a Debian snapshot matching the Vanilla OS runtime.
   - >-
     printf '%s\n'
     'Types: deb'
-    'URIs: https://snapshot.debian.org/archive/debian/20261114T000000Z/'
+    'URIs: https://snapshot.debian.org/archive/debian/20261215T082954Z/'
     'Suites: sid'
     'Components: main contrib non-free non-free-firmware'
     'Architectures: i386'
@@ -35,16 +35,21 @@ commands:
     'Check-Valid-Until: no'
     > /etc/apt/sources.list.d/steam-debian.sources
 
-  # Refresh repositories.
+  # Refresh package indexes.
   - apt-get update
 
-  # Install the matching 32-bit GCC runtime.
+  # Install matching 32-bit runtime packages.
   - >-
     apt-get install -y --no-install-recommends
-    gcc-16-base:i386=16.2.0-4
-    libgcc-s1:i386=16.2.0-4
+    gcc-16-base:i386
+    libgcc-s1:i386
+    libc6:i386
 
-  # Verify runtime versions match the host.
+  # Verify GCC runtime synchronization.
+  - >-
+    test "$(dpkg-query -W -f='${Version}' gcc-16-base:amd64)"
+    = "$(dpkg-query -W -f='${Version}' gcc-16-base:i386)"
+
   - >-
     test "$(dpkg-query -W -f='${Version}' libgcc-s1:amd64)"
     = "$(dpkg-query -W -f='${Version}' libgcc-s1:i386)"
@@ -59,15 +64,15 @@ commands:
     apt-get install -y --no-install-recommends
     /sources/install-steam/steam/install-steam.deb
 
-  # Verify installation.
+  # Verify Steam installation.
   - >-
     test "$(dpkg-query -W -f='${db:Status-Status}'
     steam-launcher)" = "installed"
 
-  # Verify architecture synchronization.
+  # Final runtime verification.
   - >-
     test "$(dpkg-query -W -f='${Version}' libgcc-s1:amd64)"
     = "$(dpkg-query -W -f='${Version}' libgcc-s1:i386)"
 
-  # Clean temporary repository.
+  # Remove temporary Debian repository.
   - rm -f /etc/apt/sources.list.d/steam-debian.sources
