@@ -4,11 +4,12 @@ type: shell
 commands:
   - test "$(uname -m)" = "x86_64"
   - command -v curl
-  - mkdir -p /tmp/adguard-install
-  - cd /tmp/adguard-install
-  - curl -fsSL https://raw.githubusercontent.com/AdguardTeam/AdGuardCLI/release/install.sh -o install.sh
-  - sh install.sh -o /usr/lib/adguard-cli -v
+  - mkdir -p /usr/lib/adguard-cli
+  - touch /usr/lib/adguard-cli/.nosymlink
+  - curl -fsSL https://raw.githubusercontent.com/AdguardTeam/AdGuardCLI/release/install.sh -o /tmp/adguard-cli-install.sh
+  - USER=root sh /tmp/adguard-cli-install.sh -o /usr/lib/adguard-cli -v
   - test -x /usr/lib/adguard-cli/adguard-cli
   - ln -sf /usr/lib/adguard-cli/adguard-cli /usr/bin/adguard-cli
   - test -x /usr/bin/adguard-cli
   - /usr/bin/adguard-cli --version
+  - rm -f /tmp/adguard-cli-install.sh

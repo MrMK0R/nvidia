@@ -4,8 +4,9 @@ type: shell
 commands:
   - test "$(uname -m)" = "x86_64"
   - command -v curl
-  - command -v tar
-  - 'curl -fsSL https://raw.githubusercontent.com/AdguardTeam/AdGuardVPNCLI/HEAD/scripts/release/install.sh | USER=root sh -s -- -o /usr/lib/adguardvpn_cli -v -a y'
+  - mkdir -p /usr/lib/adguardvpn_cli
+  - curl -fsSL https://raw.githubusercontent.com/AdguardTeam/AdGuardVPNCLI/master/scripts/release/install.sh | USER=root sh -s -- -o /usr/lib/adguardvpn_cli -v -a n
   - test -x /usr/lib/adguardvpn_cli/adguardvpn-cli
   - ln -sf /usr/lib/adguardvpn_cli/adguardvpn-cli /usr/bin/adguardvpn-cli
   - test -x /usr/bin/adguardvpn-cli
+  - /usr/bin/adguardvpn-cli --version
