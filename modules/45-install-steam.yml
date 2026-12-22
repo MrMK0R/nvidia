@@ -16,7 +16,7 @@ commands:
   - "dpkg-query -s steam-launcher | grep -q 'Status: install ok installed'"
 
   # Verify launcher executable.
-  - test -x /usr/games/steam
+  - command -v steam
 
   # Report core package versions without modifying them.
   - dpkg-query -W systemd libpam-systemd libc6
