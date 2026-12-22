@@ -7,16 +7,28 @@ sources:
 
 commands:
   - set -eux
+
+  # Verify build architecture.
   - test "$(dpkg --print-architecture)" = "amd64"
-  - test -s /sources/install-steam/steam/install-steam.deb
+
+  # Enable 32-bit package support.
+  - dpkg --add-architecture i386
   - apt-get update
-  - apt-get install -y --no-install-recommends /sources/install-steam/steam/install-steam.deb
 
-  # Verify Steam launcher installation.
-  - "dpkg-query -s steam-launcher | grep -q 'Status: install ok installed'"
+  # Install 32-bit glibc compatibility.
+  - apt-get install -y --no-install-recommends libc6:i386
 
-  # Verify launcher executable.
+  # Install Steam.
+  - test -s /sources/install-steam/steam/install-steam.deb
+  - apt-get install -y --no-install-recommends /sources/install-steam/steam.deb
+
+  # Verify Steam installation.
+  - dpkg-query -s steam-launcher | grep -q 'Status: install ok installed'
   - command -v steam
 
-  # Report core package versions without modifying them.
-  - dpkg-query -W systemd libpam-systemd libc6
+  # Verify 32-bit loader.
+  - test -e /lib/ld-linux.so.2
+  - file /lib/ld-linux.so.2
+
+  # Report package versions.
+  - dpkg-query -W systemd libpam-systemd libc6 libc6:i386
