@@ -7,7 +7,8 @@ commands:
   - mkdir -p /tmp/adguard-install
   - cd /tmp/adguard-install
   - curl -fsSL https://raw.githubusercontent.com/AdguardTeam/AdGuardCLI/release/install.sh -o install.sh
-  - sh install.sh -o /usr/local/bin -v
-  - test -x /opt/adguard-cli/adguard-cli
-  - test -L /usr/local/bin/adguard-cli
-  - /opt/adguard-cli/adguard-cli --version
+  - sh install.sh -o /usr/lib/adguard-cli -v
+  - test -x /usr/lib/adguard-cli/adguard-cli
+  - ln -sf /usr/lib/adguard-cli/adguard-cli /usr/bin/adguard-cli
+  - test -x /usr/bin/adguard-cli
+  - /usr/bin/adguard-cli --version

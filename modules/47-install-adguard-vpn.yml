@@ -2,14 +2,10 @@ name: install-adguard-vpn
 type: shell
 
 commands:
-  # Verify supported architecture and required tools.
   - test "$(uname -m)" = "x86_64"
   - command -v curl
   - command -v tar
-
-  # Install AdGuard VPN with USER defined for its installer.
-  - 'curl -fsSL https://raw.githubusercontent.com/AdguardTeam/AdGuardVPNCLI/HEAD/scripts/release/install.sh | USER=root sh -s -- -o /usr/local/bin -v -a y'
-
-  # Verify installation.
-  - test -x /opt/adguardvpn_cli/adguardvpn-cli
-  - test -x /usr/local/bin/adguardvpn-cli
+  - 'curl -fsSL https://raw.githubusercontent.com/AdguardTeam/AdGuardVPNCLI/HEAD/scripts/release/install.sh | USER=root sh -s -- -o /usr/lib/adguardvpn_cli -v -a y'
+  - test -x /usr/lib/adguardvpn_cli/adguardvpn-cli
+  - ln -sf /usr/lib/adguardvpn_cli/adguardvpn-cli /usr/bin/adguardvpn-cli
+  - test -x /usr/bin/adguardvpn-cli
