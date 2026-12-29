@@ -130,6 +130,7 @@ stages:
           - gnome-sushi
           - libopenraw7t64
           - libopenrawgnome7t64
+          - gamescope
 
   - name: cleanup-and-sysconf-setup
     type: shell
