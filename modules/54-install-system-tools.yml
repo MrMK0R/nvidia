@@ -1,0 +1,7 @@
+name: install-system-tools
+type: apt
+
+sources:
+  - packages:
+      - libfuse2t64
+      - sysprof
