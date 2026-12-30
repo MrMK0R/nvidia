@@ -1,0 +1,9 @@
+name: install-hardware
+type: apt
+
+sources:
+  - packages:
+      - ratbagd
+      - openrgb
+      - firmware-mediatek
+      - lm-sensors
