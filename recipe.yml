@@ -56,7 +56,7 @@ stages:
     - chmod +x /usr/bin/lpkg
     - chmod +x /usr/bin/cur-gpu
 
-  - name: packages-modules
+    - name: packages-modules
     type: includes
     includes:
       - modules/00-vanilla-apx-wrapper.yml
@@ -84,7 +84,14 @@ stages:
       - modules/46-install-adguard.yml
       - modules/47-install-adguard-vpn.yml
       - modules/48-install-llama-build-deps.yml
+      - modules/49-install-gaming.yml
       - modules/50-laptop-goodies.yml
+      - modules/51-install-audio.yml
+      - modules/52-install-hardware.yml
+      - modules/53-install-media.yml
+      - modules/54-install-desktop-utilities.yml
+      - modules/55-install-development.yml
+      - modules/56-install-system-tools.yml
       - modules/60-media.yml
       - modules/80-printers.yml
       - modules/100-accessibility.yml
@@ -99,39 +106,6 @@ stages:
       - modules/170-gnome-software-vso-plugin.yml
       - modules/997-misc-setup.yml
       - modules/999-cleanup.yml
-
-  - name: install-additionals
-    type: apt
-    sources:
-      - packages:
-          - ratbagd
-          - openrgb
-          - playerctl
-          - ffmpeg
-          - gamemode 
-          - gamemode-daemon
-          - firmware-mediatek
-          - xdg-utils
-          - flatpak-xdg-utils
-          - lm-sensors
-          - pipewire
-          - pipewire-bin
-          - pipewire-alsa
-          - pipewire-pulse
-          - pipewire-jack
-          - wireplumber
-          - gstreamer1.0-pipewire
-          - libspa-0.2-bluetooth
-          - libnccl2
-          - libnccl-dev
-          - libfuse2t64
-          - sysprof
-          - wl-clipboard
-          - libgdk-pixbuf2.0-bin
-          - gnome-sushi
-          - libopenraw7t64
-          - libopenrawgnome7t64
-          - gamescope
 
   - name: cleanup-and-sysconf-setup
     type: shell
