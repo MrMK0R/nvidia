@@ -1,0 +1,9 @@
+name: install-desktop-utilities
+type: apt
+
+sources:
+  - packages:
+      - playerctl
+      - xdg-utils
+      - flatpak-xdg-utils
+      - wl-clipboard
