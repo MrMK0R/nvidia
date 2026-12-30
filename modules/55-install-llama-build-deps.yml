@@ -1,0 +1,10 @@
+name: install-llama-build-deps
+type: apt
+
+sources:
+  - packages:
+    - cmake
+    - libvulkan-dev
+    - glslc
+    - vulkan-tools
+    - ninja-build

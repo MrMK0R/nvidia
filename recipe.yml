@@ -85,13 +85,13 @@ stages:
       - modules/46-install-adguard.yml
       - modules/47-install-adguard-vpn.yml
       - modules/48-install-gaming.yml
-      - modules/48-install-llama-build-deps.yml
       - modules/49-install-audio.yml
       - modules/50-laptop-goodies.yml
       - modules/51-install-hardware.yml
       - modules/52-install-desktop-utilities.yml
       - modules/53-install-development.yml
       - modules/54-install-system-tools.yml
+      - modules/55-install-llama-build-deps.yml
       - modules/60-media.yml
       - modules/80-printers.yml
       - modules/100-accessibility.yml
