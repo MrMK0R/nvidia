@@ -1,68 +1,77 @@
-name: abroot-grub-theme
+
+name: abroot-sleek-grub-theme
 type: shell
 commands:
-  - install -d /usr/share/grub/themes/vanilla
-  - cp -a /boot/grub/themes/vanilla/. /usr/share/grub/themes/vanilla/
   - |
-    cat > /etc/grub.d/20_theme <<'EOF'
-    #!/bin/sh
-    cat <<'GRUB'
-    insmod gfxterm_background
-    set theme=($root)/grub/themes/vanilla/theme.txt
-    set gfxpayload=keep
-    terminal_output gfxterm
-    background_color "#222226"
-    GRUB
-    EOF
-  - chmod 755 /etc/grub.d/20_theme
-  - |
-    cat > /usr/local/sbin/vanilla-abroot-grub-theme <<'EOF'
+    cat > /usr/local/sbin/abroot-sleek-grub-theme <<'SCRIPT'
     #!/bin/sh
     set -eu
 
-    SOURCE="/usr/share/grub/themes/vanilla"
-    DEST="/boot/grub/themes/vanilla"
+    SOURCE="/usr/share/grub/themes/sleek"
+    DEST="/boot/grub/themes/sleek"
+    MARKER="### END /etc/grub.d/00_header ###"
 
     if [ ! -f "$SOURCE/theme.txt" ]; then
-        echo "Vanilla GRUB theme assets are missing."
+        echo "Sleek GRUB theme files are missing."
         exit 1
     fi
 
-    mkdir -p "$DEST"
+    install -d "$DEST"
     cp -a "$SOURCE/." "$DEST/"
 
     for config in /boot/grub/grub.cfg /boot/grub/grub.cfg.future; do
         [ -f "$config" ] || continue
 
-        if ! grep -Fq 'set theme=($root)/grub/themes/vanilla/theme.txt' "$config"; then
-            if ! grep -Fq '### END /etc/grub.d/00_header ###' "$config"; then
-                echo "Could not find GRUB header in $config"
-                exit 1
-            fi
-
-            sed -i '/### END \/etc\/grub.d\/00_header ###/a\
-    insmod gfxterm_background\
-    set theme=($root)/grub/themes/vanilla/theme.txt\
-    set gfxpayload=keep\
-    background_color "#222226"' "$config"
+        if grep -Fq 'set theme=$prefix/themes/sleek/theme.txt' "$config"; then
+            continue
         fi
+
+        tmp=$(mktemp "${config}.XXXXXX")
+
+        if ! awk -v marker="$MARKER" '
+            {
+                print
+            }
+            $0 == marker && !done {
+                print ""
+                print "insmod gfxmenu"
+                print "insmod png"
+                print "loadfont $prefix/themes/sleek/Poppins-14.pf2"
+                print "loadfont $prefix/themes/sleek/Poppins-16.pf2"
+                print "loadfont $prefix/themes/sleek/Poppins-18.pf2"
+                print "loadfont $prefix/themes/sleek/Poppins-48.pf2"
+                print "set theme=$prefix/themes/sleek/theme.txt"
+                done=1
+            }
+            END {
+                if (!done) exit 1
+            }
+        ' "$config" > "$tmp"; then
+            rm -f "$tmp"
+            echo "Could not find GRUB header in $config"
+            exit 1
+        fi
+
+        chmod --reference="$config" "$tmp"
+        chown --reference="$config" "$tmp"
+        mv "$tmp" "$config"
     done
-    EOF
-  - chmod 755 /usr/local/sbin/vanilla-abroot-grub-theme
+    SCRIPT
+  - chmod 755 /usr/local/sbin/abroot-sleek-grub-theme
   - |
-    cat > /etc/systemd/system/vanilla-abroot-grub-theme.service <<'EOF'
+    cat > /etc/systemd/system/abroot-sleek-grub-theme.service <<'EOF'
     [Unit]
-    Description=Install Vanilla GRUB theme on ABRoot boot partition
+    Description=Configure Sleek Dark theme for ABRoot GRUB
     After=local-fs.target
     RequiresMountsFor=/boot
 
     [Service]
     Type=oneshot
-    ExecStart=/usr/local/sbin/vanilla-abroot-grub-theme
+    ExecStart=/usr/local/sbin/abroot-sleek-grub-theme
     RemainAfterExit=yes
 
     [Install]
     WantedBy=multi-user.target
     EOF
   - mkdir -p /etc/systemd/system/multi-user.target.wants
-  - ln -sf ../vanilla-abroot-grub-theme.service /etc/systemd/system/multi-user.target.wants/vanilla-abroot-grub-theme.service
+  - ln -sf ../abroot-sleek-grub-theme.service /etc/systemd/system/multi-user.target.wants/abroot-sleek-grub-theme.service
