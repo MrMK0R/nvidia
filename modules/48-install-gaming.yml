@@ -1,0 +1,8 @@
+name: install-gaming
+type: apt
+
+sources:
+  - packages:
+      - gamemode
+      - gamemode-daemon
+      - gamescope
