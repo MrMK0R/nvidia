@@ -83,6 +83,7 @@ stages:
       - modules/45-install-steam.yml
       - modules/46-install-adguard.yml
       - modules/47-install-adguard-vpn.yml
+      - modules/48-install-llama-build-deps.yml
       - modules/50-laptop-goodies.yml
       - modules/60-media.yml
       - modules/80-printers.yml
