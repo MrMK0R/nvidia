@@ -1,0 +1,68 @@
+name: abroot-grub-theme
+type: shell
+commands:
+  - install -d /usr/share/grub/themes/vanilla
+  - cp -a /boot/grub/themes/vanilla/. /usr/share/grub/themes/vanilla/
+  - |
+    cat > /etc/grub.d/20_theme <<'EOF'
+    #!/bin/sh
+    cat <<'GRUB'
+    insmod gfxterm_background
+    set theme=($root)/grub/themes/vanilla/theme.txt
+    set gfxpayload=keep
+    terminal_output gfxterm
+    background_color "#222226"
+    GRUB
+    EOF
+  - chmod 755 /etc/grub.d/20_theme
+  - |
+    cat > /usr/local/sbin/vanilla-abroot-grub-theme <<'EOF'
+    #!/bin/sh
+    set -eu
+
+    SOURCE="/usr/share/grub/themes/vanilla"
+    DEST="/boot/grub/themes/vanilla"
+
+    if [ ! -f "$SOURCE/theme.txt" ]; then
+        echo "Vanilla GRUB theme assets are missing."
+        exit 1
+    fi
+
+    mkdir -p "$DEST"
+    cp -a "$SOURCE/." "$DEST/"
+
+    for config in /boot/grub/grub.cfg /boot/grub/grub.cfg.future; do
+        [ -f "$config" ] || continue
+
+        if ! grep -Fq 'set theme=($root)/grub/themes/vanilla/theme.txt' "$config"; then
+            if ! grep -Fq '### END /etc/grub.d/00_header ###' "$config"; then
+                echo "Could not find GRUB header in $config"
+                exit 1
+            fi
+
+            sed -i '/### END \/etc\/grub.d\/00_header ###/a\
+    insmod gfxterm_background\
+    set theme=($root)/grub/themes/vanilla/theme.txt\
+    set gfxpayload=keep\
+    background_color "#222226"' "$config"
+        fi
+    done
+    EOF
+  - chmod 755 /usr/local/sbin/vanilla-abroot-grub-theme
+  - |
+    cat > /etc/systemd/system/vanilla-abroot-grub-theme.service <<'EOF'
+    [Unit]
+    Description=Install Vanilla GRUB theme on ABRoot boot partition
+    After=local-fs.target
+    RequiresMountsFor=/boot
+
+    [Service]
+    Type=oneshot
+    ExecStart=/usr/local/sbin/vanilla-abroot-grub-theme
+    RemainAfterExit=yes
+
+    [Install]
+    WantedBy=multi-user.target
+    EOF
+  - mkdir -p /etc/systemd/system/multi-user.target.wants
+  - ln -sf ../vanilla-abroot-grub-theme.service /etc/systemd/system/multi-user.target.wants/vanilla-abroot-grub-theme.service
