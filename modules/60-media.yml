@@ -10,3 +10,6 @@ sources:
     - gstreamer1.0-pulseaudio
     - libavcodec-extra
     - mesa-vulkan-drivers
+    - libgdk-pixbuf2.0-bin
+    - libopenraw7t64
+    - libopenrawgnome7t64
