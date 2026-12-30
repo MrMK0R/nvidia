@@ -1,0 +1,10 @@
+name: install-media
+type: apt
+
+sources:
+  - packages:
+      - ffmpeg
+      - libgdk-pixbuf2.0-bin
+      - gnome-sushi
+      - libopenraw7t64
+      - libopenrawgnome7t64
