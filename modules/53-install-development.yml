@@ -1,0 +1,7 @@
+name: install-development
+type: apt
+
+sources:
+  - packages:
+      - libnccl2
+      - libnccl-dev
