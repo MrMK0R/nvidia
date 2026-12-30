@@ -1,13 +1,9 @@
-name: grub-theme-vanilla
-type: dpkg-buildpackage
-source:
-  type: git
-  url: https://github.com/Vanilla-OS/grub-theme-vanilla
-  tag: v1.0.0
-modules:
-  - name: grub-theme-vanilla-deps
-    type: apt
-    sources:
-      - packages:
-        - dpkg-dev
-        - build-essential
+name: sleek-grub-theme-assets
+type: shell
+sources:
+  - type: git
+    url: https://github.com/sandesh236/sleek--themes.git
+    branch: master
+commands:
+  - install -d /usr/share/grub/themes/sleek
+  - cp -a "/sources/sleek-grub-theme-assets/Sleek theme-dark/sleek/." /usr/share/grub/themes/sleek/
