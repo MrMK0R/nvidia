@@ -6,4 +6,4 @@ sources:
     branch: master
 commands:
   - install -d /usr/share/grub/themes/sleek
-  - cp -a "/sources/sleek-grub-theme-assets/Sleek theme-dark/sleek/." /usr/share/grub/themes/sleek/
+  - 'THEME_FILE="$(find /sources/sleek-grub-theme-assets -type f -path "*/Sleek theme-dark/sleek/theme.txt" -print -quit)" && test -n "$THEME_FILE" && cp -a "$(dirname "$THEME_FILE")/." /usr/share/grub/themes/sleek/'
