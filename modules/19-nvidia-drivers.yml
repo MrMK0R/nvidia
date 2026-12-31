@@ -27,7 +27,6 @@ modules:
           - nvidia-settings
           - nvidia-persistenced
           - nvidia-vaapi-driver
-          - nvidia-smi
           - libnvidia-cfg1
           - libnvidia-glcore
           - libnvidia-glvkspirv
