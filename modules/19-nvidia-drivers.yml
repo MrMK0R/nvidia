@@ -35,13 +35,3 @@ modules:
           - nvidia-container-toolkit
     cleanup:
       - /var/lib/dkms/mok.key
-
-  - name: nvidia-sysd-units
-    type: shell
-    commands:
-      - 'test -e /usr/lib/systemd/system/nvidia-suspend.service || (echo "ERROR: nvidia-suspend.service missing - driver install incomplete"; exit 1)'
-      - mkdir -p /etc/systemd/system/systemd-suspend.service.wants
-      - mkdir -p /etc/systemd/system/systemd-hibernate.service.wants
-      - ln -sf /usr/lib/systemd/system/nvidia-suspend.service /etc/systemd/system/systemd-suspend.service.wants/nvidia-suspend.service
-      - ln -sf /usr/lib/systemd/system/nvidia-hibernate.service /etc/systemd/system/systemd-hibernate.service.wants/nvidia-hibernate.service
-      - ln -sf /usr/lib/systemd/system/nvidia-resume.service /etc/systemd/system/systemd-hibernate.service.wants/nvidia-resume.service
